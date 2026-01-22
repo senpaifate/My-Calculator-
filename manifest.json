@@ -1,0 +1,15 @@
+{
+  "name": "Stylish Calc",
+  "short_name": "Calc",
+  "start_url": "index.html",
+  "display": "standalone",
+  "background_color": "#0f0c29",
+  "theme_color": "#3a7bd5",
+  "icons": [
+    {
+      "src": "icon.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

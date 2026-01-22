@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Stellar Calc PWA</title>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#1a1a2e">
+    <style>
+        :root {
+            --bg: #1a1a2e;
+            --glass: rgba(255, 255, 255, 0.07);
+            --accent: #00d2ff;
+            --text: #ffffff;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', -apple-system, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg);
+            background: radial-gradient(circle at top left, #16213e, #1a1a2e);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 360px;
+            padding: 20px;
+        }
+
+        .calculator {
+            background: var(--glass);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 35px;
+            padding: 25px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+        }
+
+        .screen {
+            text-align: right;
+            margin-bottom: 25px;
+            padding: 10px;
+            min-height: 100px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+        }
+
+        #prev-op {
+            font-size: 1rem;
+            color: rgba(255,255,255,0.4);
+            margin-bottom: 5px;
+            height: 1.2rem;
+        }
+
+        #display {
+            font-size: 3rem;
+            color: var(--text);
+            font-weight: 300;
+            overflow-x: auto;
+            white-space: nowrap;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+        }
+
+        button {
+            aspect-ratio: 1/1;
+            border-radius: 20px;
+            border: none;
+            background: var(--glass);
+            color: var(--text);
+            font-size: 1.4rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        button:active {
+            transform: scale(0.92);
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .op { color: var(--accent); font-size: 1.6rem; }
+        
+        .eq { 
+            background: linear-gradient(135deg, #00d2ff, #3a7bd5);
+            box-shadow: 0 8px 15px rgba(0, 210, 255, 0.3);
+        }
+
+        .clear { color: #ff4b5c; }
+
+        /* Custom Scrollbar for display */
+        #display::-webkit-scrollbar { height: 0px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="calculator">
+        <div class="screen">
+            <div id="prev-op"></div>
+            <div id="display">0</div>
+        </div>
+        <div class="grid">
+            <button class="clear" onclick="clearAll()">AC</button>
+            <button class="op" onclick="append(' / ')">÷</button>
+            <button class="op" onclick="append(' * ')">×</button>
+            <button class="op" onclick="backspace()">⌫</button>
+            
+            <button onclick="append('7')">7</button>
+            <button onclick="append('8')">8</button>
+            <button onclick="append('9')">9</button>
+            <button class="op" onclick="append(' - ')">−</button>
+            
+            <button onclick="append('4')">4</button>
+            <button onclick="append('5')">5</button>
+            <button onclick="append('6')">6</button>
+            <button class="op" onclick="append(' + ')">+</button>
+            
+            <button onclick="append('1')">1</button>
+            <button onclick="append('2')">2</button>
+            <button onclick="append('3')">3</button>
+            <button class="eq" onclick="calculate()">=</button>
+            
+            <button onclick="append('0')" style="grid-column: span 2; aspect-ratio: unset; height: 100%;">0</button>
+            <button onclick="append('.')">.</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const display = document.getElementById('display');
+    const prevOp = document.getElementById('prev-op');
+    let currentInput = "";
+
+    function updateDisplay() {
+        display.innerText = currentInput || "0";
+    }
+
+    function append(char) {
+        if (currentInput === "0" && !isNaN(char)) currentInput = "";
+        currentInput += char;
+        updateDisplay();
+    }
+
+    function clearAll() {
+        currentInput = "";
+        prevOp.innerText = "";
+        updateDisplay();
+    }
+
+    function backspace() {
+        currentInput = currentInput.trim().slice(0, -1).trim();
+        updateDisplay();
+    }
+
+    function calculate() {
+        try {
+            const result = eval(currentInput.replace('×', '*').replace('÷', '/'));
+            prevOp.innerText = currentInput + " =";
+            currentInput = Number.isInteger(result) ? result.toString() : result.toFixed(4).replace(/\.?0+$/, "");
+            updateDisplay();
+        } catch {
+            display.innerText = "Error";
+            setTimeout(clearAll, 1000);
+        }
+    }
+
+    // PWA Service Worker Registration
+    if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+            navigator.serviceWorker.register('sw.js');
+        });
+    }
+</script>
+</body>
+</html>
